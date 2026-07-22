@@ -1,4 +1,5 @@
 ﻿import { useState } from "react";
+import ScoreSeal from "./ScoreSeal";
 
 const API_BASE = import.meta.env.VITE_RESUME_AGENT_URL || "http://localhost:8000";
 
@@ -133,68 +134,91 @@ export default function ResumeAgentPanel() {
   }
 
   return (
-    <div style={{ maxWidth: 720, margin: "0 auto", fontFamily: "sans-serif" }}>
-      <h2>AI resume assistant</h2>
+    <div>
+      {error && <div className="error-banner">{error}</div>}
 
-      {error && <p style={{ color: "crimson" }}>{error}</p>}
-
-      <section>
-        <h3>1. Upload your resume</h3>
-        <input type="file" accept=".pdf,.docx,.txt" onChange={(e) => setResumeFile(e.target.files[0])} />
-        <button onClick={handleParseResume} disabled={!resumeFile || loading === "parsing"}>
+      <div className="step">
+        <span className="step-eyebrow">Step 01</span>
+        <h3 className="step-heading">Upload your resume</h3>
+        <div className="file-input-wrap">
+          <input type="file" accept=".pdf,.docx,.txt" onChange={(e) => setResumeFile(e.target.files[0])} />
+        </div>
+        <button className="btn btn-primary" onClick={handleParseResume} disabled={!resumeFile || loading === "parsing"}>
           {loading === "parsing" ? "Parsing..." : "Parse resume"}
         </button>
-        {resumeJson && <p>Parsed {resumeJson.skills?.length || 0} skills, {resumeJson.experience?.length || 0} experience entries.</p>}
-      </section>
+        {resumeJson && (
+          <p className="step-help" style={{ marginTop: 10 }}>
+            Found {resumeJson.skills?.length || 0} skills and {resumeJson.experience?.length || 0} experience entries.
+          </p>
+        )}
+      </div>
 
-      <section>
-        <h3>2. Paste the job description</h3>
-        <textarea rows={6} style={{ width: "100%" }} value={jobDescription}
-          onChange={(e) => setJobDescription(e.target.value)} placeholder="Paste the JD here..." />
-        <button onClick={handleAnalyzeJD} disabled={!jobDescription || loading === "analyzing-jd"}>
+      <div className="step">
+        <span className="step-eyebrow">Step 02</span>
+        <h3 className="step-heading">Paste the job description</h3>
+        <textarea className="field-textarea" rows={6} value={jobDescription}
+          onChange={(e) => setJobDescription(e.target.value)} placeholder="Paste the full job description here..." />
+        <button className="btn btn-primary" onClick={handleAnalyzeJD} disabled={!jobDescription || loading === "analyzing-jd"}>
           {loading === "analyzing-jd" ? "Analyzing..." : "Analyze job description"}
         </button>
         {jdAnalysis && (
-          <div>
+          <div className="result-card">
             <p><strong>Role:</strong> {jdAnalysis.role_title}</p>
             <p><strong>Required skills:</strong> {jdAnalysis.required_skills?.join(", ")}</p>
           </div>
         )}
-      </section>
+      </div>
 
       {resumeJson && jdAnalysis && (
-        <section>
-          <h3>3. Check fit and close gaps</h3>
-          <button onClick={handleAtsScore} disabled={loading === "scoring"}>
+        <div className="step">
+          <span className="step-eyebrow">Step 03</span>
+          <h3 className="step-heading">Check fit and close gaps</h3>
+          <button className="btn btn-ghost" onClick={handleAtsScore} disabled={loading === "scoring"}>
             {loading === "scoring" ? "Scoring..." : "Get ATS score"}
           </button>
-          <button onClick={handleGapAnalysis} disabled={loading === "gap"}>
-            {loading === "gap" ? "Analyzing..." : "Find skill gaps + resources"}
+          <button className="btn btn-ghost" onClick={handleGapAnalysis} disabled={loading === "gap"}>
+            {loading === "gap" ? "Analyzing..." : "Find skill gaps"}
           </button>
-          <button onClick={handleTailorResume} disabled={loading === "tailoring"}>
-            {loading === "tailoring" ? "Tailoring..." : "Tailor my resume to this job"}
+          <button className="btn btn-brass" onClick={handleTailorResume} disabled={loading === "tailoring"}>
+            {loading === "tailoring" ? "Tailoring..." : "Tailor to this job"}
           </button>
 
           {atsResult && (
-            <div>
-              <p><strong>ATS score:</strong> {atsResult.overall_score}/100</p>
-              <p><strong>Missing keywords:</strong> {atsResult.missing_keywords?.join(", ") || "none"}</p>
+            <div className="result-card">
+              <div className="score-seal-row">
+                <ScoreSeal score={atsResult.overall_score} />
+                <div>
+                  <span className="score-seal-label">ATS COMPATIBILITY SCORE</span>
+                </div>
+              </div>
+              <div>
+                {atsResult.matched_keywords?.map((k) => (
+                  <span key={k} className="keyword-chip matched">{k}</span>
+                ))}
+                {atsResult.missing_keywords?.map((k) => (
+                  <span key={k} className="keyword-chip missing">{k}</span>
+                ))}
+              </div>
             </div>
           )}
 
-          {gapReport && <pre style={{ whiteSpace: "pre-wrap" }}>{gapReport}</pre>}
+          {gapReport && (
+            <div className="result-card">
+              <p className="report-text">{gapReport}</p>
+            </div>
+          )}
 
           {tailoredResume && (
-            <div>
-              <h4>Tailored resume (summary)</h4>
-              <button onClick={handleDownloadTailoredPdf} disabled={loading === "downloading"} style={{ marginBottom: 8 }}>
+            <div className="result-card">
+              <h4>Tailored resume</h4>
+              <button className="btn btn-brass" onClick={handleDownloadTailoredPdf} disabled={loading === "downloading"}>
                 {loading === "downloading" ? "Preparing PDF..." : "Download as PDF"}
               </button>
-              <p>{tailoredResume.summary}</p>
+              <p style={{ marginTop: 12 }}>{tailoredResume.summary}</p>
               <p><strong>Reordered skills:</strong> {tailoredResume.skills?.join(", ")}</p>
             </div>
           )}
-        </section>
+        </div>
       )}
     </div>
   );

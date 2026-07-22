@@ -1,11 +1,18 @@
-﻿import ResumeAgentPanel from "./components/ResumeAgentPanel";
+﻿import "./index.css";
 import ResumeBuilderForm from "./components/ResumeBuilderForm";
+import ResumeAgentPanel from "./components/ResumeAgentPanel";
 
 function App() {
   return (
-    <div>
+    <div className="app-shell">
+      <h1 className="app-title">Resume, prepared.</h1>
+      <p className="app-subtitle">
+        Build, score, and tailor an ATS-ready resume for the roles you are applying to,
+        in a few minutes, at no cost to you.
+      </p>
+
       <ResumeBuilderForm />
-      <hr style={{ margin: "40px 0" }} />
+      <hr className="divider" />
       <ResumeAgentPanel />
     </div>
   );

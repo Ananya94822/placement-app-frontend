@@ -4,15 +4,8 @@ const API_BASE = import.meta.env.VITE_RESUME_AGENT_URL || "http://localhost:8000
 
 export default function ResumeBuilderForm() {
   const [form, setForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    linkedin: "",
-    github: "",
-    education: "",
-    skills: "",
-    projects: "",
-    target_role: "",
+    name: "", email: "", phone: "", linkedin: "", github: "",
+    education: "", skills: "", projects: "", target_role: "",
   });
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -64,8 +57,7 @@ export default function ResumeBuilderForm() {
         const body = await res.json().catch(() => ({}));
         throw new Error(body.detail || `Request failed: ${res.status}`);
       }
-      const data = await res.json();
-      setResult(data);
+      setResult(await res.json());
     } catch (err) {
       setError(err.message);
     } finally {
@@ -73,69 +65,68 @@ export default function ResumeBuilderForm() {
     }
   }
 
-  const inputStyle = { width: "100%", padding: 8, marginTop: 4, marginBottom: 12 };
-  const labelStyle = { fontWeight: 600, display: "block" };
-
   return (
-    <div style={{ maxWidth: 640, margin: "0 auto", fontFamily: "sans-serif" }}>
-      <h2>Build your resume from scratch</h2>
-      <p>No resume yet? Fill in what you know — we will turn it into a polished, ATS-friendly resume.</p>
+    <div>
+      <span className="step-eyebrow">Start here</span>
+      <h3 className="step-heading">Build a resume from scratch</h3>
+      <p className="step-help">No resume yet? Describe what you know, and we will turn it into a polished, ATS-friendly draft.</p>
 
-      {error && <p style={{ color: "crimson" }}>{error}</p>}
+      {error && <div className="error-banner">{error}</div>}
 
       <form onSubmit={handleSubmit}>
-        <label style={labelStyle}>Full name</label>
-        <input style={inputStyle} required value={form.name}
+        <label className="field-label">Full name</label>
+        <input className="field-input" required value={form.name}
           onChange={(e) => updateField("name", e.target.value)} />
 
-        <label style={labelStyle}>Email</label>
-        <input style={inputStyle} type="email" required value={form.email}
+        <label className="field-label">Email</label>
+        <input className="field-input" type="email" required value={form.email}
           onChange={(e) => updateField("email", e.target.value)} />
 
-        <label style={labelStyle}>Phone (optional)</label>
-        <input style={inputStyle} value={form.phone}
+        <label className="field-label">Phone (optional)</label>
+        <input className="field-input" value={form.phone}
           onChange={(e) => updateField("phone", e.target.value)} />
 
-        <label style={labelStyle}>LinkedIn URL (optional)</label>
-        <input style={inputStyle} value={form.linkedin}
+        <label className="field-label">LinkedIn URL (optional)</label>
+        <input className="field-input" value={form.linkedin}
           onChange={(e) => updateField("linkedin", e.target.value)} />
 
-        <label style={labelStyle}>GitHub URL (optional)</label>
-        <input style={inputStyle} value={form.github}
+        <label className="field-label">GitHub URL (optional)</label>
+        <input className="field-input" value={form.github}
           onChange={(e) => updateField("github", e.target.value)} />
 
-        <label style={labelStyle}>Education</label>
-        <textarea style={inputStyle} rows={2} required value={form.education}
+        <label className="field-label">Education</label>
+        <textarea className="field-textarea" rows={2} required value={form.education}
           placeholder="e.g. B.E. Computer Science, XYZ College, graduating 2027, CGPA 8.2"
           onChange={(e) => updateField("education", e.target.value)} />
 
-        <label style={labelStyle}>Skills</label>
-        <textarea style={inputStyle} rows={2} required value={form.skills}
+        <label className="field-label">Skills</label>
+        <textarea className="field-textarea" rows={2} required value={form.skills}
           placeholder="e.g. Python, SQL, Git, React, basic knowledge of Docker"
           onChange={(e) => updateField("skills", e.target.value)} />
 
-        <label style={labelStyle}>Projects / internships / coursework</label>
-        <textarea style={inputStyle} rows={5} required value={form.projects}
+        <label className="field-label">Projects, internships, or coursework</label>
+        <textarea className="field-textarea" rows={5} required value={form.projects}
           placeholder="Describe what you built or did, even briefly."
           onChange={(e) => updateField("projects", e.target.value)} />
 
-        <label style={labelStyle}>Target role (optional, but helps a lot)</label>
-        <input style={inputStyle} value={form.target_role}
+        <label className="field-label">Target role (optional, but helps a lot)</label>
+        <input className="field-input" value={form.target_role}
           placeholder="e.g. Backend Engineer Intern"
           onChange={(e) => updateField("target_role", e.target.value)} />
 
-        <button type="submit" disabled={loading}>
+        <button className="btn btn-primary" type="submit" disabled={loading}>
           {loading ? "Building your resume..." : "Build my resume"}
         </button>
       </form>
 
       {result && (
-        <div style={{ marginTop: 24, borderTop: "1px solid #ccc", paddingTop: 16 }}>
-          <h3>Your generated resume</h3>
-          <button onClick={handleDownloadPdf} disabled={downloading} style={{ marginBottom: 12 }}>
+        <div className="result-card" style={{ marginTop: 24 }}>
+          <h4>Your generated resume</h4>
+          <button className="btn btn-brass" onClick={handleDownloadPdf} disabled={downloading}>
             {downloading ? "Preparing PDF..." : "Download as PDF"}
           </button>
-          <p><strong>{result.name}</strong> — {result.email} {result.phone && `· ${result.phone}`}</p>
+
+          <p style={{ marginTop: 14 }}><strong>{result.name}</strong> - {result.email} {result.phone && `- ${result.phone}`}</p>
           <p>{result.summary}</p>
 
           <h4>Skills</h4>
@@ -149,16 +140,17 @@ export default function ResumeBuilderForm() {
           <h4>Projects</h4>
           {result.projects?.map((p, i) => (
             <div key={i}>
-              <p><strong>{p.name}</strong> — {p.description}</p>
+              <p><strong>{p.name}</strong> - {p.description}</p>
               <ul>{p.bullets?.map((b, j) => <li key={j}>{b}</li>)}</ul>
             </div>
           ))}
 
           {result.inferred_bullets?.length > 0 && (
-            <div style={{ background: "#fff8e1", padding: 12, borderRadius: 6, marginTop: 12 }}>
-              <strong>Note:</strong> A few reasonable details were added automatically —
-              please review these before using your resume:
-              <ul>{result.inferred_bullets.map((b, i) => <li key={i}>{b}</li>)}</ul>
+            <div className="note-banner">
+              <strong>A few details were added automatically</strong> - please review before using this resume:
+              <ul style={{ margin: "8px 0 0" }}>
+                {result.inferred_bullets.map((b, i) => <li key={i}>{b}</li>)}
+              </ul>
             </div>
           )}
         </div>
