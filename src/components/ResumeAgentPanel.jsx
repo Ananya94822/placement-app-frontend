@@ -1,6 +1,5 @@
 ﻿import { useState } from "react";
 
-// Point this at your deployed backend URL
 const API_BASE = import.meta.env.VITE_RESUME_AGENT_URL || "http://localhost:8000";
 
 export default function ResumeAgentPanel() {
@@ -107,6 +106,32 @@ export default function ResumeAgentPanel() {
     }
   }
 
+  async function handleDownloadTailoredPdf() {
+    setLoading("downloading");
+    setError("");
+    try {
+      const res = await fetch(`${API_BASE}/api/resume/download-pdf`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ resume_json: tailoredResume }),
+      });
+      if (!res.ok) throw new Error("Could not generate PDF");
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${(tailoredResume.name || "resume").replace(/\s+/g, "_")}_Tailored_Resume.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setLoading("");
+    }
+  }
+
   return (
     <div style={{ maxWidth: 720, margin: "0 auto", fontFamily: "sans-serif" }}>
       <h2>AI resume assistant</h2>
@@ -162,6 +187,9 @@ export default function ResumeAgentPanel() {
           {tailoredResume && (
             <div>
               <h4>Tailored resume (summary)</h4>
+              <button onClick={handleDownloadTailoredPdf} disabled={loading === "downloading"} style={{ marginBottom: 8 }}>
+                {loading === "downloading" ? "Preparing PDF..." : "Download as PDF"}
+              </button>
               <p>{tailoredResume.summary}</p>
               <p><strong>Reordered skills:</strong> {tailoredResume.skills?.join(", ")}</p>
             </div>
