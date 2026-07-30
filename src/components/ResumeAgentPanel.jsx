@@ -1,5 +1,6 @@
 ﻿import { useState } from "react";
 import ScoreSeal from "./ScoreSeal";
+import TemplatePicker from "./TemplatePicker";
 
 const API_BASE = import.meta.env.VITE_RESUME_AGENT_URL || "http://localhost:8000";
 
@@ -11,6 +12,7 @@ export default function ResumeAgentPanel() {
   const [atsResult, setAtsResult] = useState(null);
   const [gapReport, setGapReport] = useState("");
   const [tailoredResume, setTailoredResume] = useState(null);
+  const [selectedTemplate, setSelectedTemplate] = useState("classic");
   const [loading, setLoading] = useState("");
   const [error, setError] = useState("");
 
@@ -114,7 +116,7 @@ export default function ResumeAgentPanel() {
       const res = await fetch(`${API_BASE}/api/resume/download-pdf`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ resume_json: tailoredResume }),
+        body: JSON.stringify({ resume_json: tailoredResume, template_id: selectedTemplate }),
       });
       if (!res.ok) throw new Error("Could not generate PDF");
       const blob = await res.blob();
@@ -211,6 +213,7 @@ export default function ResumeAgentPanel() {
           {tailoredResume && (
             <div className="result-card">
               <h4>Tailored resume</h4>
+              <TemplatePicker selectedTemplate={selectedTemplate} onSelect={setSelectedTemplate} />
               <button className="btn btn-brass" onClick={handleDownloadTailoredPdf} disabled={loading === "downloading"}>
                 {loading === "downloading" ? "Preparing PDF..." : "Download as PDF"}
               </button>

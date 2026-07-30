@@ -1,4 +1,5 @@
 ﻿import { useState } from "react";
+import TemplatePicker from "./TemplatePicker";
 
 const API_BASE = import.meta.env.VITE_RESUME_AGENT_URL || "http://localhost:8000";
 
@@ -8,6 +9,7 @@ export default function ResumeBuilderForm() {
     education: "", skills: "", projects: "", target_role: "",
   });
   const [result, setResult] = useState(null);
+  const [selectedTemplate, setSelectedTemplate] = useState("classic");
   const [loading, setLoading] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState("");
@@ -23,7 +25,7 @@ export default function ResumeBuilderForm() {
       const res = await fetch(`${API_BASE}/api/resume/download-pdf`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ resume_json: result }),
+        body: JSON.stringify({ resume_json: result, template_id: selectedTemplate }),
       });
       if (!res.ok) throw new Error("Could not generate PDF");
       const blob = await res.blob();
@@ -122,6 +124,8 @@ export default function ResumeBuilderForm() {
       {result && (
         <div className="result-card" style={{ marginTop: 24 }}>
           <h4>Your generated resume</h4>
+          <p className="step-help">Choose a template, then download.</p>
+          <TemplatePicker selectedTemplate={selectedTemplate} onSelect={setSelectedTemplate} />
           <button className="btn btn-brass" onClick={handleDownloadPdf} disabled={downloading}>
             {downloading ? "Preparing PDF..." : "Download as PDF"}
           </button>
