@@ -6,17 +6,13 @@ import ResumeAgentPanel from "./components/ResumeAgentPanel";
 
 const VIEWS = {
   build: {
-    label: "Build a resume",
-    icon: FileText,
-    eyebrow: "Start from scratch",
+    label: "Build a resume", icon: FileText, eyebrow: "Start from scratch",
     title: "Build your resume",
     subtitle: "Describe what you know, and we will turn it into a polished, ATS-friendly draft you can download in seconds.",
     component: ResumeBuilderForm,
   },
   improve: {
-    label: "Improve for a job",
-    icon: Sparkles,
-    eyebrow: "Match a role",
+    label: "Improve for a job", icon: Sparkles, eyebrow: "Match a role",
     title: "Tailor to a job",
     subtitle: "Upload your resume, paste a job description, and get a real ATS score plus a version rewritten to fit.",
     component: ResumeAgentPanel,
@@ -42,11 +38,8 @@ function App() {
         {Object.entries(VIEWS).map(([key, v]) => {
           const Icon = v.icon;
           return (
-            <button
-              key={key}
-              className={`sidebar-nav-item ${activeView === key ? "active" : ""}`}
-              onClick={() => setActiveView(key)}
-            >
+            <button key={key} className={`sidebar-nav-item ${activeView === key ? "active" : ""}`}
+              onClick={() => setActiveView(key)}>
               <Icon size={16} strokeWidth={2} />
               {v.label}
             </button>
@@ -59,13 +52,13 @@ function App() {
       </aside>
 
       <main className="dashboard-main">
-        <div className="page-header">
+        <div className="page-header fade-in" key={activeView + "-header"}>
           <span className="page-eyebrow">{view.eyebrow}</span>
           <h1 className="page-title">{view.title}</h1>
           <p className="page-subtitle">{view.subtitle}</p>
         </div>
 
-        <div className="surface">
+        <div className="surface" key={activeView}>
           <ActiveComponent />
         </div>
       </main>

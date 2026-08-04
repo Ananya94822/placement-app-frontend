@@ -1,4 +1,5 @@
 ﻿import { useState } from "react";
+import { Wand2, Download, Loader2 } from "lucide-react";
 import TemplatePicker from "./TemplatePicker";
 
 const API_BASE = import.meta.env.VITE_RESUME_AGENT_URL || "http://localhost:8000";
@@ -68,11 +69,7 @@ export default function ResumeBuilderForm() {
   }
 
   return (
-    <div>
-      <span className="step-eyebrow">Start here</span>
-      <h3 className="step-heading">Build a resume from scratch</h3>
-      <p className="step-help">No resume yet? Describe what you know, and we will turn it into a polished, ATS-friendly draft.</p>
-
+    <div className="fade-in">
       {error && <div className="error-banner">{error}</div>}
 
       <form onSubmit={handleSubmit}>
@@ -116,21 +113,23 @@ export default function ResumeBuilderForm() {
           placeholder="e.g. Backend Engineer Intern"
           onChange={(e) => updateField("target_role", e.target.value)} />
 
-        <button className="btn btn-primary" type="submit" disabled={loading}>
+        <button className="btn btn-primary btn-lg" type="submit" disabled={loading}>
+          {loading ? <Loader2 size={17} className="spin" /> : <Wand2 size={17} />}
           {loading ? "Building your resume..." : "Build my resume"}
         </button>
       </form>
 
       {result && (
-        <div className="result-card" style={{ marginTop: 24 }}>
+        <div className="result-card fade-in" style={{ marginTop: 28 }}>
           <h4>Your generated resume</h4>
           <p className="step-help">Choose a template, then download.</p>
           <TemplatePicker selectedTemplate={selectedTemplate} onSelect={setSelectedTemplate} />
           <button className="btn btn-brass" onClick={handleDownloadPdf} disabled={downloading}>
+            {downloading ? <Loader2 size={16} className="spin" /> : <Download size={16} />}
             {downloading ? "Preparing PDF..." : "Download as PDF"}
           </button>
 
-          <p style={{ marginTop: 14 }}><strong>{result.name}</strong> - {result.email} {result.phone && `- ${result.phone}`}</p>
+          <p style={{ marginTop: 18 }}><strong>{result.name}</strong> - {result.email} {result.phone && `- ${result.phone}`}</p>
           <p>{result.summary}</p>
 
           <h4>Skills</h4>
@@ -162,4 +161,3 @@ export default function ResumeBuilderForm() {
     </div>
   );
 }
-
