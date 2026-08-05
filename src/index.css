@@ -191,3 +191,30 @@ body::before {
   .dashboard-main { padding: 12px 8px 40px; }
   .surface { padding: 22px 20px; }
 }
+
+.ml-root { margin-top: 8px; }
+.ml-p { font-size: 0.9rem; line-height: 1.6; color: var(--ink); margin: 0 0 12px; }
+.ml-h { font-family: var(--font-display); font-size: 1.02rem; font-weight: 600; color: var(--ink); margin: 18px 0 8px; }
+.ml-ul { margin: 0 0 16px; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; }
+.ml-ul li { font-size: 0.9rem; line-height: 1.55; color: var(--ink); }
+.ml-link {
+  display: inline-flex; align-items: center; gap: 4px;
+  color: var(--brass-deep); font-family: var(--font-mono); font-size: 0.82rem;
+  text-decoration: none; border-bottom: 1px dashed var(--brass);
+}
+.ml-link:hover { color: var(--forest); border-bottom-color: var(--forest); }
+
+.gap-item { padding: 14px 0; border-bottom: 1px solid rgba(20, 22, 31, 0.08); }
+.gap-item:last-of-type { border-bottom: none; }
+.gap-item-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.gap-skill-name { font-family: var(--font-display); font-weight: 700; font-size: 1rem; color: var(--ink); }
+.gap-type-badge { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 700; text-transform: uppercase; padding: 3px 9px; border-radius: 100px; letter-spacing: 0.03em; }
+.gap-type-required { background: rgba(220, 38, 38, 0.1); color: #B91C1C; border: 1px solid rgba(220, 38, 38, 0.25); }
+.gap-type-preferred { background: rgba(59, 130, 246, 0.1); color: #1D4ED8; border: 1px solid rgba(59, 130, 246, 0.25); }
+.gap-priority-badge { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 700; text-transform: uppercase; padding: 3px 9px; border-radius: 100px; letter-spacing: 0.03em; background: linear-gradient(135deg, var(--violet), var(--pink)); color: #fff; }
+.gap-why { font-size: 0.87rem; color: var(--ink-soft); margin: 0 0 8px; line-height: 1.5; }
+.gap-resources { display: flex; flex-direction: column; gap: 6px; }
+.gap-resource-link { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.85rem; font-weight: 600; color: var(--violet); text-decoration: none; padding: 8px 12px; border-radius: var(--radius-md); background: rgba(124, 58, 237, 0.06); border: 1px solid rgba(124, 58, 237, 0.15); transition: all 0.18s ease; }
+.gap-resource-link:hover { background: rgba(124, 58, 237, 0.12); border-color: var(--violet); }
+.gap-cert-tag { font-family: var(--font-mono); font-size: 0.65rem; font-weight: 700; text-transform: uppercase; padding: 2px 8px; border-radius: 100px; background: rgba(20, 184, 166, 0.15); color: var(--forest); }
+.gap-resource-note { font-size: 0.82rem; color: var(--ink-soft); font-style: italic; margin: 0; }

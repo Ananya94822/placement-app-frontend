@@ -11,7 +11,7 @@ export default function ResumeAgentPanel() {
   const [resumeJson, setResumeJson] = useState(null);
   const [jdAnalysis, setJdAnalysis] = useState(null);
   const [atsResult, setAtsResult] = useState(null);
-  const [gapReport, setGapReport] = useState("");
+  const [gapReport, setGapReport] = useState(null);
   const [tailoredResume, setTailoredResume] = useState(null);
   const [interviewPrep, setInterviewPrep] = useState(null);
   const [selectedTemplate, setSelectedTemplate] = useState("classic");
@@ -86,7 +86,7 @@ export default function ResumeAgentPanel() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ resume_json: resumeJson, jd_analysis: jdAnalysis }),
       });
-      setGapReport(data.report);
+      setGapReport(data);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -242,7 +242,40 @@ export default function ResumeAgentPanel() {
 
           {gapReport && (
             <div className="result-card fade-in">
-              <p className="report-text">{gapReport}</p>
+              <h4>Skill gaps for this role</h4>
+              {gapReport.gaps?.length === 0 ? (
+                <p className="success-note">You already meet every required and preferred skill for this role.</p>
+              ) : (
+                gapReport.gaps?.map((gap, i) => (
+                  <div key={i} className="gap-item">
+                    <div className="gap-item-top">
+                      <span className="gap-skill-name">{gap.skill}</span>
+                      <span className={`gap-type-badge gap-type-${gap.type}`}>{gap.type}</span>
+                      {gapReport.priority_order?.includes(gap.skill) && (
+                        <span className="gap-priority-badge">Priority</span>
+                      )}
+                    </div>
+                    <p className="gap-why">{gap.why}</p>
+                    {gap.resources?.length > 0 ? (
+                      <div className="gap-resources">
+                        {gap.resources.map((r, j) => (
+                          <a key={j} href={r.url} target="_blank" rel="noreferrer" className="gap-resource-link">
+                            {r.platform} - {r.title}
+                            {r.certification && r.certification !== "No" && (
+                              <span className="gap-cert-tag">Certificate available</span>
+                            )}
+                          </a>
+                        ))}
+                      </div>
+                    ) : gap.resource_note ? (
+                      <p className="gap-resource-note">{gap.resource_note}</p>
+                    ) : null}
+                  </div>
+                ))
+              )}
+              {gapReport.encouragement && (
+                <div className="note-banner" style={{ marginTop: 16 }}>{gapReport.encouragement}</div>
+              )}
             </div>
           )}
 
